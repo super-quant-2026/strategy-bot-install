@@ -9,7 +9,7 @@
 # Override the image tag (e.g. to install a specific release):
 #   IMAGE_TAG=v0.1.0-beta bash <(curl -sSL .../install.sh)
 #
-# Override the install directory (default /opt/super-quant-bot):
+# Override the install directory (default /opt/strategy-bot):
 #   INSTALL_DIR=/srv/sqb bash <(curl -sSL .../install.sh)
 
 set -euo pipefail
@@ -127,7 +127,9 @@ if [ ! -f .env ]; then
     echo "      Log in and change the password in Settings immediately — until"
     echo "      you do, anyone who can reach port 3030 can reach your bot."
     echo "    - Want the path non-obvious too? Set ADMIN_PREFIX in .env now."
-    echo "    - Firewall: only expose port 3030 to addresses you trust"
+    echo "    - Firewall: only expose port 3030 to addresses you trust. ufw does NOT"
+    echo "      filter Docker-published ports; to keep 3030 off the public IP, set"
+    echo "      PORT=127.0.0.1:3030 in .env and use an SSH tunnel or reverse proxy."
     echo "    - API keys: TRADE permission only, NO withdrawal"
     echo "    - API keys: whitelist this server's IP if the venue supports it"
     echo "    - Every order this bot places is real. There is no paper mode."
