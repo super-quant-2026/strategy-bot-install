@@ -70,14 +70,29 @@ services:
   # docker.sock is mounted ONLY into watchtower, not the bot — the
   # bot's compromise can't escalate to host without going through
   # watchtower's HTTP token gate first.
+  #
+  # Image: the maintained nicholas-fedor fork, not containrrr/watchtower.
+  # containrrr is archived and its last release (1.7.1) always speaks
+  # Docker API 1.25 with no negotiation; Docker 29 rejects anything below
+  # its minimum (1.44 on 29.0-29.2, 1.40 from 29.3), so that container
+  # restart-loops and the in-app upgrade button stops working. No single
+  # DOCKER_API_VERSION pin fixes it either: Docker <=24 tops out at 1.43
+  # while 29.0-29.2 require 1.44. The fork negotiates the version
+  # (API 1.40-1.57, i.e. Docker 19.03 through 29.x), so leave
+  # DOCKER_API_VERSION unset. Same env vars, same
+  # com.centurylinklabs.watchtower.* labels, same POST /v1/update.
+  # Pinned to an exact release because this container holds the docker
+  # socket: bump it deliberately, not on whatever `latest` is today.
   watchtower:
-    image: containrrr/watchtower:latest
+    image: ghcr.io/nicholas-fedor/watchtower:1.25.0
     container_name: sqb-watchtower
     restart: always
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     environment:
-      - WATCHTOWER_HTTP_API_UPDATE=true
+      # Enables only POST /v1/update (replaces the deprecated
+      # WATCHTOWER_HTTP_API_UPDATE=true, which the fork drops in v2).
+      - WATCHTOWER_HTTP_API_ENDPOINTS=update
       - WATCHTOWER_HTTP_API_TOKEN=${WATCHTOWER_TOKEN}
       - WATCHTOWER_HTTP_API_PERIODIC_POLLS=false
       - WATCHTOWER_LABEL_ENABLE=true
